@@ -9,6 +9,8 @@ imports the item data.
 - What a recipe file can contain: [docs/RecipeFormat.md](docs/RecipeFormat.md)
 - How the files are laid out: [`.agents/skills/recipe-json/SKILL.md`](.agents/skills/recipe-json/SKILL.md)
 
+The repository is licensed [AGPL-3.0-or-later](LICENSE).
+
 ## Layout
 
 ```text
