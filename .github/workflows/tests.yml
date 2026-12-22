@@ -1,0 +1,31 @@
+name: Test the recipes
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the recipes
+        uses: actions/checkout@v7
+      - name: Checkout the bot
+        uses: actions/checkout@v7
+        with:
+          repository: Nadybot/Nadybot
+          path: Nadybot
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.3
+          coverage: none
+          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql, yaml
+      - name: Install the bot
+        shell: bash
+        run: composer install -q --working-dir=Nadybot
+      - name: Test the files
+        shell: bash
+        run: Nadybot/vendor/bin/phpunit -c phpunit.xml
+      - name: Build the exports
+        shell: bash
+        run: php build.php --out dist

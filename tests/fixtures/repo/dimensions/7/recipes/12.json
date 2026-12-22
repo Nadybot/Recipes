@@ -1,0 +1,21 @@
+{
+	"$schema": "../../../../recipe.schema.json",
+	"name": "Tool of the server",
+	"partOf": 10,
+	"items": {
+		"bar": { "lowId": 4, "highId": 4, "ql": 4 },
+		"chip": { "lowId": 5, "highId": 5, "ql": 5 },
+		"tool": { "lowId": 1, "highId": 1, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "tool" },
+			"ways": [
+				{
+					"source": { "item": "chip", "consumed": true },
+					"target": { "item": "bar", "consumed": true }
+				}
+			]
+		}
+	]
+}

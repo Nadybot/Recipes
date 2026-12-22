@@ -1,0 +1,19 @@
+{
+	"$schema": "../../../recipe.schema.json",
+	"name": "Tool",
+	"partOf": 10,
+	"items": {
+		"bar": { "lowId": 4, "highId": 4, "ql": 4 },
+		"tool": { "lowId": 1, "highId": 1, "ql": 1 }
+	},
+	"steps": [
+		{
+			"result": { "item": "tool" },
+			"ways": [
+				{
+					"use": { "item": "bar", "consumed": true }
+				}
+			]
+		}
+	]
+}

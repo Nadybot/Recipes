@@ -1,0 +1,5 @@
+{
+	"$schema": "../recipe.schema.json",
+	"name": "Pyramid of Home",
+	"author": "Illork"
+}

@@ -1,0 +1,14 @@
+[
+	{
+		"item": { "lowId": 1, "highId": 1 },
+		"sources": [
+			{ "type": "shop", "name": "Basic Store" }
+		]
+	},
+	{
+		"item": { "lowId": 2, "highId": 2 },
+		"sources": [
+			{ "type": "drop", "mob": "The Boss" }
+		]
+	}
+]

@@ -1,0 +1,22 @@
+{
+	"$schema": "../../../recipe.schema.json",
+	"name": "Part one",
+	"partOf": 10,
+	"items": {
+		"tool": { "lowId": 1, "highId": 1, "ql": 1 },
+		"part": { "lowId": 2, "highId": 2, "ql": 2 },
+		"blank": { "lowId": 3, "highId": 3, "ql": 3 }
+	},
+	"steps": [
+		{
+			"result": { "item": "part" },
+			"ways": [
+				{
+					"source": { "item": "tool", "consumed": false },
+					"target": { "item": "blank", "consumed": true }
+				}
+			]
+		}
+	],
+	"notes": "The tool is <cmd>recipe 12</cmd>."
+}

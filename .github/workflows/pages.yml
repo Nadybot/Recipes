@@ -1,0 +1,53 @@
+name: Publish the recipes
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout the recipes
+        uses: actions/checkout@v7
+      - name: Checkout the bot
+        uses: actions/checkout@v7
+        with:
+          repository: Nadybot/Nadybot
+          path: Nadybot
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.3
+          coverage: none
+          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql
+      - name: Install the bot
+        shell: bash
+        run: composer install -q --working-dir=Nadybot
+      - name: Test the files and build the exports
+        shell: bash
+        run: |
+          Nadybot/vendor/bin/phpunit -c phpunit.xml
+          php build.php
+      - name: Take the exports for GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5

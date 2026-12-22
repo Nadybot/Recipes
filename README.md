@@ -1,0 +1,38 @@
+# Recipes for Nadybot
+
+The tradeskill recipes of [Nadybot](https://github.com/Nadybot/Nadybot) (`!recipe`), and
+where the items of the recipes come from. The bot does not ship them: it imports one
+complete export per server from GitHub Pages, like it imports the item data.
+
+- What a recipe file can contain: [docs/RecipeFormat.md](docs/RecipeFormat.md)
+- How the files are laid out: [`.agents/skills/recipe-json/SKILL.md`](.agents/skills/recipe-json/SKILL.md)
+
+## Layout
+
+```text
+recipes/<id>.json                 the base: what applies on the servers without deviations
+item_sources.json                 where to get the items, for all recipes
+dimensions/<n>/                   the deviations of the server with the dimension number n
+docs/RecipeFormat.md              the format of the files, the deviations, the export
+build.php                         builds the exports into dist/
+format.php                        lays out the files
+tests/                            the tests of the files and of the build
+```
+
+## Working on the recipes
+
+The tools and tests need the bot, installed, next to this repository (`../Nadybot`);
+`NADYBOT_DIR` names another place.
+
+```sh
+php format.php                  # lay out every recipe file
+php format.php --check          # list the files that are not laid out
+../Nadybot/vendor/bin/phpunit -c phpunit.xml
+php build.php                   # build the exports of every server into dist/
+```
+
+## Publishing
+
+A push to `main` runs the tests, builds the exports and publishes them on GitHub Pages,
+at `https://nadybot.github.io/Recipes/rk<dimension>-recipes.json`. The bots look for a new
+version once a day, and `!recipeupdate` imports it right away.

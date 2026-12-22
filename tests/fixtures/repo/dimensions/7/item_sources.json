@@ -1,0 +1,14 @@
+[
+	{
+		"item": { "lowId": 2, "highId": 2 },
+		"sources": [
+			{ "type": "shop", "name": "Store of the server" }
+		]
+	},
+	{
+		"item": { "lowId": 5, "highId": 5 },
+		"sources": [
+			{ "type": "vendor", "npc": "The Vendor" }
+		]
+	}
+]

@@ -1,0 +1,4 @@
+{
+	"$schema": "../../../recipe.schema.json",
+	"name": "Group"
+}
