@@ -9,23 +9,18 @@ jobs:
     steps:
       - name: Checkout the recipes
         uses: actions/checkout@v7
-      - name: Checkout the bot
-        uses: actions/checkout@v7
-        with:
-          repository: Nadybot/Nadybot
-          path: Nadybot
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: 8.3
           coverage: none
-          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql, yaml
-      - name: Install the bot
+          extensions: sqlite3, sockets, pdo_sqlite, pdo_mysql
+      - name: Install the dependencies
         shell: bash
-        run: composer install -q --working-dir=Nadybot
+        run: composer install -q
       - name: Test the files
         shell: bash
-        run: Nadybot/vendor/bin/phpunit -c phpunit.xml
+        run: vendor/bin/phpunit -c phpunit.xml
       - name: Build the exports
         shell: bash
         run: php build.php --out dist

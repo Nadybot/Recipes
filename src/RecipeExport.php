@@ -5,9 +5,8 @@ namespace Nadybot\Recipes;
 use function Safe\{json_decode, json_encode};
 
 use JsonException;
-use Nadybot\Modules\ITEMS_MODULE\Exceptions\ItemImportException;
-use Nadybot\Modules\ITEMS_MODULE\Import\JsonElementSplitter;
-use Nadybot\Modules\RECIPE_MODULE\Format\{InvalidRecipeException, MetaRecipeDefinition, RecipeDefinition, RecipeParser};
+use Nadybot\Recipes\Json\{JsonElementSplitter, SplitException};
+use Nadybot\Recipes\Format\{InvalidRecipeException, MetaRecipeDefinition, RecipeDefinition, RecipeParser};
 use stdClass;
 
 /**
@@ -166,7 +165,7 @@ final class RecipeExport {
 				$entries[$lowId] = $raw;
 			}
 			$splitter->finish();
-		} catch (ItemImportException|JsonException $e) {
+		} catch (SplitException|JsonException $e) {
 			throw new ExportException("{$label} is not valid JSON.", 0, $e);
 		}
 		return $entries;

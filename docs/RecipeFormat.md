@@ -7,10 +7,11 @@ item sources file (see the end of this document), so every recipe that uses an i
 
 - Schema for editors: [`recipe.schema.json`](../recipe.schema.json); add
   `"$schema": "<relative path>/recipe.schema.json"` to a file to get completion and checks.
-- The parser is `Format\RecipeParser` of the bot (its `RECIPE_MODULE`); it checks more
-  than the schema can (see "Checks"), and its messages name the place of the error, e.g.
+- The parser is `Format\RecipeParser` (`src/Format/`); it checks more than the schema can
+  (see "Checks"), and its messages name the place of the error, e.g.
   `steps[1].ways[0].source: consumed is missing`. `php build.php` runs it on every file.
-- The bot checks the items of a recipe against the item database when it imports it.
+- A consumer of the data, like the bot, checks the items of a recipe against its item
+  database when it imports it; it only warns, the recipe is still there.
 - Unknown fields are errors everywhere, so a typo (`"consumd"`) cannot go unnoticed.
 
 ## Overview
@@ -433,11 +434,27 @@ dimensions/<n>/hidden.json         a JSON list of the IDs of the base's recipes 
 `php build.php` makes one complete export per server in `dist/`:
 `rk<n>-recipes.json`, its `rk<n>-recipes.json.version` and a `SHA256SUMS`. The servers 4, 5
 and 6 get the base as it is; a server gets an export with its deviations only when it has a
-directory in `dimensions/`. The bot imports the export of its server (see the bot's
-`RECIPE_MODULE/docs/RecipeData.md`).
+directory in `dimensions/`. A consumer imports the export of its server (for the bot, see
+its `RECIPE_MODULE/docs/RecipeData.md`). The export is one JSON document:
 
-An export is complete, so the bot needs no deletion list: a recipe that is not in it does not
-exist on that server.
+```json
+{
+	"format": 1,
+	"version": "2026.12.22.1",
+	"recipes": {"779": { …the recipe file… }, …},
+	"item_sources": [ …the entries of item_sources.json… ]
+}
+```
+
+- `format` is the version of the recipe format the export is written in. A consumer refuses
+  an export with a format it does not know, and keeps its data then, so a format that is too
+  new for an old consumer leaves its recipes in place until it is updated.
+- `version` names the data: the commit of this repository the export was built from.
+- `recipes` are the recipes by ID; the ID is the file's number. `item_sources` are the
+  entries of `item_sources.json`.
+
+An export is complete, so a consumer needs no deletion list: a recipe that is not in it does
+not exist on that server.
 
 ## Item sources
 

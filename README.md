@@ -1,8 +1,10 @@
 # Recipes for Nadybot
 
 The tradeskill recipes of [Nadybot](https://github.com/Nadybot/Nadybot) (`!recipe`), and
-where the items of the recipes come from. The bot does not ship them: it imports one
-complete export per server from GitHub Pages, like it imports the item data.
+where the items of the recipes come from. This repository is standalone: its own parser
+checks the files and builds the exports, no checkout of the bot is needed. The bot does not
+ship the recipes: it imports one complete export per server from GitHub Pages, like it
+imports the item data.
 
 - What a recipe file can contain: [docs/RecipeFormat.md](docs/RecipeFormat.md)
 - How the files are laid out: [`.agents/skills/recipe-json/SKILL.md`](.agents/skills/recipe-json/SKILL.md)
@@ -21,13 +23,11 @@ tests/                            the tests of the files and of the build
 
 ## Working on the recipes
 
-The tools and tests need the bot, installed, next to this repository (`../Nadybot`);
-`NADYBOT_DIR` names another place.
-
 ```sh
+composer install                # once, for the tools and the tests
 php format.php                  # lay out every recipe file
 php format.php --check          # list the files that are not laid out
-../Nadybot/vendor/bin/phpunit -c phpunit.xml
+vendor/bin/phpunit -c phpunit.xml
 php build.php                   # build the exports of every server into dist/
 ```
 

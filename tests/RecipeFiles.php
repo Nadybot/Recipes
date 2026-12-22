@@ -15,6 +15,22 @@ final class RecipeFiles {
 		];
 	}
 
+	/** Skip the test when the recipe data of this repository is not there */
+	public static function require(): void {
+		if (!is_dir(dirname(__DIR__) . '/recipes')) {
+			TestCase::markTestSkipped('The recipe files of this repository are missing.');
+		}
+	}
+
+	/** @return array<string,string> The recipe files of the base and of every server, by file name */
+	public static function recipes(): array {
+		$files = [];
+		foreach (self::all() as $file) {
+			$files[basename($file)] = $file;
+		}
+		return $files;
+	}
+
 	/**
 	 * Copy the example repository to a directory of its own, to change it there
 	 *

@@ -1,2 +1,6 @@
 /dist/
 /.phpunit.cache/
+/vendor/
+/tags
+/tags.lock
+/tags.temp

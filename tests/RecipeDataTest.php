@@ -2,8 +2,8 @@
 
 namespace Nadybot\Tests\Recipes;
 
-use Nadybot\Core\Types\Skill;
-use Nadybot\Modules\RECIPE_MODULE\Format\{ItemRef, ItemSources, RecipeDefinition, RecipeParser, SkillRequirement};
+use Nadybot\Recipes\Types\Skill;
+use Nadybot\Recipes\Format\{ItemRef, ItemSources, RecipeDefinition, RecipeParser, SkillRequirement};
 use PHPUnit\Framework\Attributes\{CoversNothing, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 

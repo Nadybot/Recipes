@@ -55,8 +55,7 @@ only about how the files look.
 
 The layout is implemented by `Nadybot\Recipes\Format\CompactJson` (`src/Format/CompactJson.php`);
 do not lay out by hand or with another formatter (`json.dump`, `jq`, editors): they produce a
-different layout. The tool needs the bot with its `vendor/` next to this repository
-(`../Nadybot`, or `NADYBOT_DIR`).
+different layout. The tool needs `composer install` of this repository once.
 
 - Lay out every recipe file and `item_sources.json`: `php format.php`
 - Single files: `php format.php recipes/946.json`

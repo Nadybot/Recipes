@@ -1,0 +1,36 @@
+{
+	"name": "nadybot/recipes",
+	"description": "The tradeskill recipes of Nadybot, with the tools to check and export them",
+	"type": "library",
+	"license": "GPL-3.0-or-later",
+	"require": {
+		"php": ">=8.3",
+		"nadybot/aomarkup": "dev-main",
+		"thecodingmachine/safe": "^3.0"
+	},
+	"require-dev": {
+		"justinrainbow/json-schema": "^6.0",
+		"phpunit/phpunit": "^10"
+	},
+	"repositories": [
+		{
+			"type": "vcs",
+			"url": "https://github.com/Nadybot/AOMarkup"
+		}
+	],
+	"autoload": {
+		"psr-4": {
+			"Nadybot\\Recipes\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Nadybot\\Tests\\Recipes\\": "tests/"
+		}
+	},
+	"config": {
+		"allow-plugins": {
+			"composer/package-versions-deprecated": true
+		}
+	}
+}
