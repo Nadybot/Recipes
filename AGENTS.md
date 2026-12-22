@@ -7,8 +7,8 @@ keeps its own copy of the parser, so a change of the format belongs here first.
 
 - Recipe files are laid out by a tool, never by hand or another formatter: see the
   `recipe-json` skill (`.agents/skills/recipe-json/`).
-- After a change run `php format.php --check`, the tests (`vendor/bin/phpunit -c phpunit.xml`)
-  and `php build.php`; `composer install` once before.
+- After a change run `php bin/format.php --check`, the tests (`vendor/bin/phpunit -c phpunit.xml`)
+  and `php bin/build.php`; `composer install` once before.
 - A recipe that applies everywhere belongs in `recipes/`; a difference of one server
   belongs in `dimensions/<n>/` of that server, never in the base.
 - Code, comments, docs and commit messages in English. Tabs for indentation.

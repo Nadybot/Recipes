@@ -86,6 +86,6 @@ class CompactJsonTest extends TestCase {
 				$notLaidOut []= substr($file, strlen(dirname(__DIR__) . "/"));
 			}
 		}
-		$this->assertSame([], $notLaidOut, 'Lay them out with php format.php');
+		$this->assertSame([], $notLaidOut, 'Lay them out with php bin/format.php');
 	}
 }

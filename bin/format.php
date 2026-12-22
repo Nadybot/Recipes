@@ -15,7 +15,7 @@
 use Nadybot\Recipes\Format\CompactJson;
 use Nadybot\Tests\Recipes\RecipeFiles;
 
-$root = __DIR__;
+$root = dirname(__DIR__);
 require "{$root}/src/bootstrap.php";
 
 $args = array_slice($argv, 1);

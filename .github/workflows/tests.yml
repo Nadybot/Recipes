@@ -23,4 +23,4 @@ jobs:
         run: vendor/bin/phpunit -c phpunit.xml
       - name: Build the exports
         shell: bash
-        run: php build.php --out dist
+        run: php bin/build.php --out dist

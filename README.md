@@ -18,8 +18,9 @@ recipes/<id>.json                 the base: what applies on the servers without 
 item_sources.json                 where to get the items, for all recipes
 dimensions/<n>/                   the deviations of the server with the dimension number n
 docs/RecipeFormat.md              the format of the files, the deviations, the export
-build.php                         builds the exports into dist/
-format.php                        lays out the files
+bin/build.php                     builds the exports into dist/
+bin/format.php                    lays out the files
+src/                              the format: parser, layout, the JSON splitter
 tests/                            the tests of the files and of the build
 ```
 
@@ -27,10 +28,10 @@ tests/                            the tests of the files and of the build
 
 ```sh
 composer install                # once, for the tools and the tests
-php format.php                  # lay out every recipe file
-php format.php --check          # list the files that are not laid out
+php bin/format.php              # lay out every recipe file
+php bin/format.php --check      # list the files that are not laid out
 vendor/bin/phpunit -c phpunit.xml
-php build.php                   # build the exports of every server into dist/
+php bin/build.php               # build the exports of every server into dist/
 ```
 
 ## Publishing

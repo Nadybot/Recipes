@@ -57,8 +57,8 @@ The layout is implemented by `Nadybot\Recipes\Format\CompactJson` (`src/Format/C
 do not lay out by hand or with another formatter (`json.dump`, `jq`, editors): they produce a
 different layout. The tool needs `composer install` of this repository once.
 
-- Lay out every recipe file and `item_sources.json`: `php format.php`
-- Single files: `php format.php recipes/946.json`
+- Lay out every recipe file and `item_sources.json`: `php bin/format.php`
+- Single files: `php bin/format.php recipes/946.json`
 - Only check: `--check` lists the files that are not laid out, exit code 1 if any.
 - A script that writes recipes: encode with `CompactJson::encode($data)` (objects as
   `stdClass`, as `json_decode($json, false)` gives them), or run `format.php` afterwards.

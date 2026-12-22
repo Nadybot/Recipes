@@ -10,14 +10,15 @@
  * rk<n>-recipes.json.version in the output directory (dist/), plus one
  * SHA256SUMS over all of them, in the format of sha256sum(1).
  *
- * The version is the one given, the commit of a GitHub Actions run, the
- * commit this repository is at (with "-dirty" when it has changes), or a
- * timestamp when there is no commit yet.
+ * The version is the one given, or from the commit a GitHub Actions run and
+ * local builds are at: the commit time in UTC (YYYYMMDDHHMMSS), the short
+ * hash, and "-dirty" when the repository has changes. A timestamp stands in
+ * when there is no commit yet.
  */
 
 use Nadybot\Recipes\{ExportException, RecipeExport};
 
-require __DIR__ . '/src/bootstrap.php';
+require dirname(__DIR__) . '/src/bootstrap.php';
 
 /**
  * The version the exports get when none is given
@@ -29,16 +30,19 @@ function version(string $root, array $options): string {
 	if (is_string($given) && $given !== '') {
 		return $given;
 	}
-	$sha = getenv('GITHUB_SHA');
-	if (is_string($sha) && $sha !== '') {
-		return $sha;
-	}
 	$git = static fn (string $arguments): string => (string)shell_exec('git -C ' . escapeshellarg($root) . " {$arguments} 2>/dev/null");
 	$head = trim($git('rev-parse HEAD'));
 	if (preg_match('/^[0-9a-f]{40}$/', $head) !== 1) {
 		return 'local-' . date('Y.m.d-H.i.s');
 	}
-	return trim($git('status --porcelain')) === '' ? $head : "{$head}-dirty";
+	// The commit time, so two exports are easy to put in order, and the short
+	// hash, so two commits of the same second do not share a version
+	$time = date_create('@' . trim($git('show -s --format=%ct HEAD')))->setTimezone(new DateTimeZone('UTC'))->format('YmdHis');
+	$short = substr($head, 0, 7);
+	if (trim($git('status --porcelain')) !== '') {
+		return "{$time}-{$short}-dirty";
+	}
+	return "{$time}-{$short}";
 }
 
 /**
@@ -60,9 +64,9 @@ function selected(RecipeExport $export, array $options): array {
 }
 
 $options = getopt('', ['out:', 'version:', 'dimension:']);
-$out = rtrim(is_string($options['out'] ?? null) ? $options['out'] : __DIR__ . '/dist', '/');
-$version = version(__DIR__, $options);
-$export = new RecipeExport(__DIR__);
+$out = rtrim(is_string($options['out'] ?? null) ? $options['out'] : dirname(__DIR__) . '/dist', '/');
+$version = version(dirname(__DIR__), $options);
+$export = new RecipeExport(dirname(__DIR__));
 
 try {
 	$exports = [];

@@ -9,7 +9,7 @@ item sources file (see the end of this document), so every recipe that uses an i
   `"$schema": "<relative path>/recipe.schema.json"` to a file to get completion and checks.
 - The parser is `Format\RecipeParser` (`src/Format/`); it checks more than the schema can
   (see "Checks"), and its messages name the place of the error, e.g.
-  `steps[1].ways[0].source: consumed is missing`. `php build.php` runs it on every file.
+  `steps[1].ways[0].source: consumed is missing`. `php bin/build.php` runs it on every file.
 - A consumer of the data, like the bot, checks the items of a recipe against its item
   database when it imports it; it only warns, the recipe is still there.
 - Unknown fields are errors everywhere, so a typo (`"consumd"`) cannot go unnoticed.
@@ -431,10 +431,11 @@ dimensions/<n>/hidden.json         a JSON list of the IDs of the base's recipes 
 
 ## The export
 
-`php build.php` makes one complete export per server in `dist/`:
-`rk<n>-recipes.json`, its `rk<n>-recipes.json.version` and a `SHA256SUMS`. The servers 4, 5
-and 6 get the base as it is; a server gets an export with its deviations only when it has a
-directory in `dimensions/`. A consumer imports the export of its server (for the bot, see
+`php bin/build.php` makes one complete export per server in `dist/`:
+`rk<n>-recipes.json`, its `rk<n>-recipes.json.version` and a `SHA256SUMS`. The servers of
+`RecipeExport::BASE_DIMENSIONS` (`src/RecipeExport.php`, currently 4, 5, 6 and 7) get the
+base as it is; a server with a directory in `dimensions/` gets the base with its deviations
+instead, so a server leaves the base list by getting its own directory. A consumer imports the export of its server (for the bot, see
 its `RECIPE_MODULE/docs/RecipeData.md`). The export is one JSON document:
 
 ```json
@@ -449,7 +450,10 @@ its `RECIPE_MODULE/docs/RecipeData.md`). The export is one JSON document:
 - `format` is the version of the recipe format the export is written in. A consumer refuses
   an export with a format it does not know, and keeps its data then, so a format that is too
   new for an old consumer leaves its recipes in place until it is updated.
-- `version` names the data: the commit of this repository the export was built from.
+- `version` names the data: the time of the commit it was built from in UTC
+  (`YYYYMMDDHHMMSS`), the short hash of that commit, and `-dirty` for a local build with
+  changes, e.g. `20261222143721-f32b071`. It is easy to put two of them in order, but a
+  consumer does not have to: it compares versions, and any difference means a new import.
 - `recipes` are the recipes by ID; the ID is the file's number. `item_sources` are the
   entries of `item_sources.json`.
 

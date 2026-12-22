@@ -24,8 +24,14 @@ final class RecipeExport {
 	/** The format of the export, raised when the bot has to be changed to read it */
 	public const int FORMAT = 1;
 
-	/** The servers that get the base as it is */
-	public const array BASE_DIMENSIONS = [4, 5, 6];
+	/**
+	 * The servers that get the base as it is
+	 *
+	 * Lost Eden has the same recipes as the others for now. When it diverges,
+	 * its directory dimensions/7/ replaces this entry: a server that has a
+	 * directory gets the base with its deviations instead.
+	 */
+	public const array BASE_DIMENSIONS = [4, 5, 6, 7];
 
 	private const int JSON_FLAGS = \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE;
 
@@ -51,13 +57,18 @@ final class RecipeExport {
 		$dir = "{$this->root}/dimensions";
 		if (is_dir($dir)) {
 			foreach (array_diff(scandir($dir) ?: [], ['.', '..']) as $name) {
+				if (!is_dir("{$dir}/{$name}")) {
+					// A file, like a README: not a server
+					continue;
+				}
 				$number = filter_var($name, \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-				if ($number === false || !is_dir("{$dir}/{$name}")) {
+				if ($number === false) {
 					throw new ExportException("dimensions/{$name} is no server: the name has to be its dimension number.");
 				}
 				$dimensions[] = $number;
 			}
 		}
+		$dimensions = array_values(array_unique($dimensions));
 		sort($dimensions);
 		return $dimensions;
 	}

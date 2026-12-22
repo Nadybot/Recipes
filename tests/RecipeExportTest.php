@@ -15,17 +15,17 @@ class RecipeExportTest extends TestCase {
 	#[Test]
 	public function everyServerWithADirectoryGetsAnExportOfItsOwn(): void {
 		$this->assertSame([4, 5, 6, 7], (new RecipeExport(self::EXAMPLE))->dimensions());
-		$this->assertSame([4, 5, 6], (new RecipeExport(dirname(__DIR__)))->dimensions());
+		$this->assertSame([4, 5, 6, 7], (new RecipeExport(dirname(__DIR__)))->dimensions(), 'Lost Eden gets the base as it is');
 	}
 
 	#[Test]
 	public function theRepositoryIsExportedForItsServers(): void {
 		$export = new RecipeExport(dirname(__DIR__));
-		$this->assertSame([4, 5, 6], $export->dimensions());
+		$this->assertSame([4, 5, 6, 7], $export->dimensions());
 		$files = glob(dirname(__DIR__) . '/recipes/*.json') ?: [];
 		$this->assertNotEmpty($files);
 		$same = null;
-		foreach ([4, 5, 6] as $dimension) {
+		foreach ([4, 5, 6, 7] as $dimension) {
 			$recipes = $export->recipeFiles($dimension);
 			$this->assertCount(count($files), $recipes);
 			foreach ($recipes as $id => [$where, $json]) {
