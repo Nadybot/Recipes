@@ -4,7 +4,7 @@ namespace Nadybot\Tests\Recipes;
 
 use Closure;
 use Nadybot\Recipes\Types\{Playfield, Skill};
-use Nadybot\Recipes\Format\{InvalidRecipeException, ItemSource, ItemSources, Location, MetaRecipeDefinition, NpcRef, QlRule, RecipeParser, Side, SourceType, WorldObjectRef};
+use Nadybot\Recipes\Format\{InvalidRecipeException, ItemSource, ItemSources, Location, MaxBumpRange, MetaRecipeDefinition, NpcRef, QlRule, RecipeParser, Side, SourceType, WorldObjectRef};
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 
@@ -250,6 +250,61 @@ class RecipeParserTest extends TestCase {
 			$r['steps'][0]['repeats'] = 'target';
 		})));
 		$this->assertSame(Side::Target, $recipe->steps[0]->repeats);
+	}
+
+	#[Test]
+	public function aResultCanBump(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => [
+				'skillId' => 160,
+				'threshold' => ['factor' => 1.0, 'of' => 'target'],
+				'every' => 100,
+				'addQl' => 1,
+				'maxBump' => [
+					['minQl' => 1, 'maxQl' => 49, 'value' => 0],
+					['minQl' => 50, 'maxQl' => 99, 'value' => 1],
+					['minQl' => 100, 'maxQl' => 149, 'value' => 2],
+				],
+			]];
+		})));
+		$bump = $recipe->steps[0]->results[0]->ql?->bump;
+		$this->assertNotNull($bump);
+		$this->assertSame(Skill::NanoProgramming, $bump->skill);
+		$this->assertEquals(new QlRule(1.0, Side::Target), $bump->threshold);
+		$this->assertSame(100, $bump->every);
+		$this->assertSame(1, $bump->addQl);
+		$this->assertEquals(
+			[new MaxBumpRange(1, 49, 0), new MaxBumpRange(50, 99, 1), new MaxBumpRange(100, 149, 2)],
+			$bump->maxBump,
+		);
+	}
+
+	#[Test]
+	public function aBumpWithoutItsDetailsIsKnownToExist(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 160, 'threshold' => 200]];
+		})));
+		$bump = $recipe->steps[0]->results[0]->ql?->bump;
+		$this->assertNotNull($bump);
+		$this->assertSame(Skill::NanoProgramming, $bump->skill);
+		$this->assertSame(200, $bump->threshold);
+		$this->assertNull($bump->every);
+		$this->assertNull($bump->addQl);
+		$this->assertNull($bump->maxBump);
+	}
+
+	#[Test]
+	public function theBumpOfAUsedItemFollowsTheUse(): void {
+		$recipe = (new RecipeParser())->parseRecipe(self::encode(self::minimal(static function (array &$r): void {
+			$r['steps'][0]['ways'][0] = ['use' => ['item' => 'base', 'consumed' => true]];
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'use', 'bump' => [
+				'skillId' => 126,
+				'threshold' => ['factor' => 2.5, 'of' => 'use'],
+			]];
+			unset($r['items']['tool']);
+		})));
+		$bump = $recipe->steps[0]->results[0]->ql?->bump;
+		$this->assertEquals(new QlRule(2.5, Side::Source), $bump?->threshold);
 	}
 
 	#[Test]
@@ -558,6 +613,68 @@ class RecipeParserTest extends TestCase {
 		yield 'result QL with a bad field' => [static function (array &$r): void {
 			$r['steps'][0]['result']['ql'] = ['same' => 'target'];
 		}, 'steps[0].result.ql: sameAs is missing'];
+		yield 'a bump without a skill' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['every' => 100, 'addQl' => 1]];
+		}, 'steps[0].result.ql.bump: skillId is missing'];
+		yield 'a bump with an unknown skill' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 99_999]];
+		}, 'steps[0].result.ql.bump.skillId: 99999 is not a known skill ID'];
+		yield 'a bump with a skill by name' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 'NP']];
+		}, 'steps[0].result.ql.bump.skillId: must be a skill ID'];
+		yield 'a bump with every and no addQl' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'every' => 100]];
+		}, 'steps[0].result.ql.bump: every and addQl belong together'];
+		yield 'a bump with addQl and no every' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'addQl' => 1]];
+		}, 'steps[0].result.ql.bump: every and addQl belong together'];
+		yield 'a bump with an every of 0' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'every' => 0, 'addQl' => 1]];
+		}, 'steps[0].result.ql.bump.every: must be a whole number of 1 or more'];
+		yield 'a bump with a negative addQl' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'every' => 100, 'addQl' => -1]];
+		}, 'steps[0].result.ql.bump.addQl: must be a whole number of 1 or more'];
+		yield 'a bump with a negative threshold' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'threshold' => -1]];
+		}, 'steps[0].result.ql.bump.threshold: must be a whole number of 0 or more'];
+		yield 'a bump with a threshold factor and no of' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'threshold' => ['factor' => 2.5]]];
+		}, 'steps[0].result.ql.bump.threshold: of is missing'];
+		yield 'a bump with a threshold of use' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'threshold' => ['factor' => 2.5, 'of' => 'use']]];
+		}, 'steps[0].result.ql.bump.threshold.of: must be "source" or "target"'];
+		yield 'a bump with a threshold of a bad side' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'threshold' => ['factor' => 2.5, 'of' => 'result']]];
+		}, 'steps[0].result.ql.bump.threshold.of: must be "source" or "target"'];
+		yield 'a bump with a threshold of an NPC' => [static function (array &$r): void {
+			$r['items']['tool'] = ['npc' => 'Mob'];
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'threshold' => ['factor' => 2.5, 'of' => 'source']]];
+		}, 'steps[0].result.ql.bump.threshold.of: the source of steps[0].ways[0] is an NPC, it has no QL'];
+		yield 'a bump with a threshold of a side of any QL' => [static function (array &$r): void {
+			$r['steps'][0]['ways'][0]['target']['ql'] = 'any';
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'source', 'bump' => ['skillId' => 147, 'threshold' => ['factor' => 2.5, 'of' => 'target']]];
+		}, 'steps[0].result.ql.bump.threshold.of: the target of steps[0].ways[0] has any QL, so it cannot give the bump its QL'];
+		yield 'a bump of an empty maxBump' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'maxBump' => []]];
+		}, 'steps[0].result.ql.bump.maxBump: must not be empty'];
+		yield 'a bump range upside down' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'maxBump' => [['minQl' => 50, 'maxQl' => 49, 'value' => 1]]]];
+		}, 'steps[0].result.ql.bump.maxBump[0]: minQl 50 is higher than maxQl 49'];
+		yield 'a bump range that overlaps the one before it' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'maxBump' => [
+				['minQl' => 1, 'maxQl' => 49, 'value' => 0],
+				['minQl' => 49, 'maxQl' => 99, 'value' => 1],
+			]]];
+		}, 'steps[0].result.ql.bump.maxBump[1]: overlaps the maxQl 49 of the range before it'];
+		yield 'a bump range that is out of order' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'maxBump' => [
+				['minQl' => 50, 'maxQl' => 99, 'value' => 1],
+				['minQl' => 1, 'maxQl' => 49, 'value' => 0],
+			]]];
+		}, 'steps[0].result.ql.bump.maxBump[1]: overlaps the maxQl 99 of the range before it'];
+		yield 'a bump range with a negative value' => [static function (array &$r): void {
+			$r['steps'][0]['result']['ql'] = ['sameAs' => 'target', 'bump' => ['skillId' => 147, 'maxBump' => [['minQl' => 1, 'maxQl' => 49, 'value' => -1]]]];
+		}, 'steps[0].result.ql.bump.maxBump[0].value: must be a whole number of 0 or more'];
 	}
 
 	/** @param Closure(array<string,mixed>&):void $break */

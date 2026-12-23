@@ -12,7 +12,12 @@ item sources file (see the end of this document), so every recipe that uses an i
   `steps[1].ways[0].source: consumed is missing`. `php bin/build.php` runs it on every file.
 - A consumer of the data, like the bot, checks the items of a recipe against its item
   database when it imports it; it only warns, the recipe is still there.
-- Unknown fields are errors everywhere, so a typo (`"consumd"`) cannot go unnoticed.
+- Unknown fields are errors here, so a typo (`"consumd"`) cannot go unnoticed in the data.
+  A consumer of the export ignores fields it does not know and goes on: fields with a
+  meaning a consumer can leave out, like "Bumping", are added without the export's
+  `format` changing, and a consumer that does not know them shows the recipes without
+  what they say, never wrongly. `format` is raised only when the format changes so that
+  a consumer would read it wrong.
 
 ## Overview
 
@@ -204,7 +209,7 @@ skills: these are the step's `ways`. All ways of a step give the same result.
 
 | Field | | |
 |---|---|---|
-| `result` | this, or `results` | `{"item": alias}`, optionally with `"ql": {"sameAs": "source"\|"target"\|"use"}`: the result has the QL of that item; or `{"text": AoXML}` for a result that is no one defined item, see "Text results" |
+| `result` | this, or `results` | `{"item": alias}`, optionally with `"ql": {"sameAs": "source"\|"target"\|"use"}`: the result has the QL of that item, and that `ql` can also say a "Bumping"; or `{"text": AoXML}` for a result that is no one defined item, see "Text results" |
 | `results` | or this | A list of at least two results, if one run of the step gives several items |
 | `ways` | required | The alternatives, at least one |
 | `notes` | optional | AoXML |
@@ -259,6 +264,55 @@ can use it. The bot shows it as "Use (right-click) Sanctified and Cleaned Human 
 random Brain, Eye or Ear implant". When the recipe is shown for a QL, that is the QL of the
 text result, and its `sameAs` passes it on like an item result's; the QLs the item it is the
 same as exists in limit the QLs one can ask for.
+
+### Bumping
+
+Some combines give a result whose QL can be higher than the QL its ingredients give: the
+result's QL bumps. How far depends on a skill, and the game caps it: an implant clusters'
+bump is one QL per 100 (`faded`), 200 (`bright`) or 300 (`shiny`) Nanoprogramming above
+what the combine itself needs, and an implant of QL 50-99 bumps by at most one, of QL
+100-149 by at most two, and so on. The format says which skill bumps, when the bump
+starts, how fast it climbs, and how high it gets per QL of the result:
+
+```json
+"result": { "item": "implant", "ql": { "sameAs": "source", "bump": {
+	"skillId": 147,
+	"threshold": {"factor": 1.0, "of": "source"},
+	"every": 100,
+	"addQl": 1,
+	"maxBump": [
+		{ "minQl": 1, "maxQl": 49, "value": 0 },
+		{ "minQl": 50, "maxQl": 99, "value": 1 },
+		{ "minQl": 100, "maxQl": 149, "value": 2 },
+		{ "minQl": 150, "maxQl": 199, "value": 3 },
+		{ "minQl": 201, "maxQl": 249, "value": 4 },
+		{ "minQl": 250, "maxQl": 299, "value": 5 }
+	]
+} } }
+```
+
+| Field | | |
+|---|---|---|
+| `skillId` | required | The skill the bump depends on, a skill ID that `Skill` knows as in "Skills" |
+| `threshold` | optional | A whole number, or `factor` and `of` as in "Skills": the bump starts above this value of `skillId`; left out, it starts at what the combine itself needs of the skill |
+| `every`, `addQl` | optional, together | Every `every` points of the skill above the threshold are `addQl` QL, rounded down; left out, how fast the bump climbs is unknown |
+| `maxBump` | optional | The cap: QL ranges `{minQl, maxQl, value}` over the base QL — the QL of the item behind `sameAs`, before the bump — of which a bump stays at or below `value`; a QL outside the ranges has no cap given |
+
+The bump of the example is, with the skill value `skill`, the value it starts above
+`start` and the base QL `base`:
+
+```text
+bump = min(floor(max(0, skill - start) / every) × addQl, cap of maxBump at base)
+```
+
+The game gives the reachable QLs of a combine itself (its tradeskill window shows the
+lowest and highest the current skills make and a slider between them), so a recipe's bump
+says what is reachable, not what one gets. Bumping never takes the result out of the QL
+range its item of "Items" covers: the item's IDs stay, its lowId and highId change only
+with the QL ranges the family covers.
+
+A bump says the same for every way of its step, and its `threshold` may take the QL of a
+side the ways have: an item used on its own of `use`, a combine of `source` or `target`.
 
 ### Ways
 
@@ -394,6 +448,9 @@ On top of the schema, the parser checks:
 - no `sameAs` refers to a side of `"ql": "any"`, and an NPC has no `ql`,
 - a QL rule of a use refers to the other item of the combine,
 - the skill IDs are known,
+- a bump's `threshold` refers to a side that has a QL, its `every` and `addQl` come
+  together and are a whole number of 1 or more, and its `maxBump` ranges are sorted and
+  do not overlap,
 - the notes are valid AoXML,
 - `times` is a whole number of 2 or more, `repeats` only goes with `times`, `partOf` a recipe ID.
 
@@ -449,7 +506,9 @@ its `RECIPE_MODULE/docs/RecipeData.md`). The export is one JSON document:
 
 - `format` is the version of the recipe format the export is written in. A consumer refuses
   an export with a format it does not know, and keeps its data then, so a format that is too
-  new for an old consumer leaves its recipes in place until it is updated.
+  new for an old consumer leaves its recipes in place until it is updated. `format` changes
+  only when the format itself does: fields it does not know a consumer ignores (see
+  "Unknown fields", at the beginning), so an added optional field keeps `format` as it is.
 - `version` names the data: the time of the commit it was built from in UTC
   (`YYYYMMDDHHMMSS`), the short hash of that commit, and `-dirty` for a local build with
   changes, e.g. `20261222143721-f32b071`. It is easy to put two of them in order, but a
