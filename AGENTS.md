@@ -12,3 +12,7 @@ keeps its own copy of the parser, so a change of the format belongs here first.
 - A recipe that applies everywhere belongs in `recipes/`; a difference of one server
   belongs in `dimensions/<n>/` of that server, never in the base.
 - Code, comments, docs and commit messages in English. Tabs for indentation.
+- No commits, all commits are done by a real person
+- If you modify a method that can be tested with unit tests, but doesn't have any: write unit tests
+- Keep tool output small (grep/head/tail, Read with offset/limit): Bash results are what
+  fills an agent's context.

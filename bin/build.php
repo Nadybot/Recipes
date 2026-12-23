@@ -10,13 +10,18 @@
  * rk<n>-recipes.json.version in the output directory (dist/), plus one
  * SHA256SUMS over all of them, in the format of sha256sum(1).
  *
+ * For the GitHub Pages of the repository, it also writes index.html (the index
+ * of the exports, for https://nadybot.github.io/Recipes/), RecipeFormat.html
+ * (docs/RecipeFormat.md, rendered) and the two schema files the format names,
+ * none of them in the sums file.
+ *
  * The version is the one given, or from the commit a GitHub Actions run and
  * local builds are at: the commit time in UTC (YYYYMMDDHHMMSS), the short
  * hash, and "-dirty" when the repository has changes. A timestamp stands in
  * when there is no commit yet.
  */
 
-use Nadybot\Recipes\{ExportException, RecipeExport};
+use Nadybot\Recipes\{ExportException, RecipeExport, RecipePages};
 
 require dirname(__DIR__) . '/src/bootstrap.php';
 
@@ -73,6 +78,7 @@ try {
 	foreach (selected($export, $options) as $dimension) {
 		$exports["rk{$dimension}-recipes.json"] = $export->json($dimension, $version);
 	}
+	$pages = (new RecipePages(dirname(__DIR__)))->pages($version, $exports);
 } catch (ExportException $e) {
 	fwrite(\STDERR, "The export cannot be built: {$e->getMessage()}\n");
 	exit(1);
@@ -100,8 +106,17 @@ if (file_put_contents("{$out}/SHA256SUMS", $sums) === false) {
 	fwrite(\STDERR, "{$out}/SHA256SUMS cannot be written.\n");
 	exit(1);
 }
+foreach ($pages as $file => $contents) {
+	if (file_put_contents("{$out}/{$file}", $contents) === false) {
+		fwrite(\STDERR, "{$out}/{$file} cannot be written.\n");
+		exit(1);
+	}
+}
 
 foreach ($exports as $file => $json) {
 	fwrite(\STDOUT, "{$file}: " . number_format(strlen($json)) . " bytes\n");
+}
+foreach (array_keys($pages) as $file) {
+	fwrite(\STDOUT, "{$file}\n");
 }
 fwrite(\STDOUT, "Version {$version}, written to {$out}\n");

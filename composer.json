@@ -10,7 +10,8 @@
 	},
 	"require-dev": {
 		"justinrainbow/json-schema": "^6.0",
-		"phpunit/phpunit": "^10"
+		"phpunit/phpunit": "^10",
+		"league/commonmark": "^2.11"
 	},
 	"repositories": [
 		{

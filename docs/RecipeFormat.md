@@ -519,6 +519,11 @@ its `RECIPE_MODULE/docs/RecipeData.md`). The export is one JSON document:
 An export is complete, so a consumer needs no deletion list: a recipe that is not in it does
 not exist on that server.
 
+The GitHub Pages of the repository rebuild on every push to `main`, at
+<https://nadybot.github.io/Recipes/>: the exports, `index.html` of them, this document
+rendered as `RecipeFormat.html`, and the two schema files for editors. The exports are what
+the bots' default `recipe_data_url` points to, `…/rk{dimension}-recipes.json`.
+
 ## Item sources
 
 Where to get an item is kept in one file for all recipes, by item:
