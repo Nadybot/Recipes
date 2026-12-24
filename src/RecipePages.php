@@ -68,7 +68,19 @@ final class RecipePages {
 		return $this->page('Nadybot Recipes', $body);
 	}
 
+	/**
+	 * The format document rendered for the pages
+	 *
+	 * The document links its schema files one level up, from docs/ to the
+	 * repository root. The pages sit next to the schemas, not one level up,
+	 * so their links lose the ../ before rendering.
+	 */
 	private function markdown(string $markdown): string {
+		$markdown = str_replace(
+			['../recipe.schema.json', '../item_sources.schema.json'],
+			['recipe.schema.json', 'item_sources.schema.json'],
+			$markdown,
+		);
 		return (string)(new GithubFlavoredMarkdownConverter())->convertToHtml($markdown);
 	}
 

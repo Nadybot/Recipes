@@ -35,7 +35,8 @@ class RecipePagesTest extends TestCase {
 		$html = $this->pages()['RecipeFormat.html'];
 		$this->assertStringContainsString('<h1>Recipe format</h1>', $html);
 		$this->assertStringContainsString('<table>', $html, 'the tables of the document are rendered');
-		$this->assertStringContainsString('<a href="../recipe.schema.json">', $html);
+		$this->assertStringContainsString('<a href="recipe.schema.json">', $html);
+		$this->assertStringContainsString('<a href="item_sources.schema.json">', $html);
 	}
 
 	#[Test]
